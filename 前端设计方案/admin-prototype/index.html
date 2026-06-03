@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>闪送校园 · 管理后台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+:root{
+  --brand-50:#FFF4ED; --brand-100:#FFE3CC; --brand-400:#FF9A4D; --brand-500:#FF7A1A;
+  --brand-600:#E86305; --brand-700:#B84D04;
+  --teal-500:#11B5A4; --teal-600:#0E9488; --teal-50:#E5F8F6;
+  --success:#16A34A; --warning:#F59E0B; --danger:#EF4444; --info:#3B82F6;
+  --text-1:#1A1D24; --text-2:#4A5160; --text-3:#8A92A6;
+  --border:#E8EBF0; --fill:#F2F4F8; --bg:#F5F7FA; --card:#FFFFFF;
+  --sb:#141925; --sb-2:#1C2333; --sb-text:#A7B0C2; --sb-active:#FF7A1A;
+  --radius-sm:6px; --radius-md:10px; --radius-lg:16px;
+  --shadow-card:0 2px 8px rgba(26,29,36,.06);
+  --shadow-pop:0 12px 32px rgba(26,29,36,.16);
+  --font:"Sora",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--text-1);font-size:14px;-webkit-font-smoothing:antialiased;overflow:hidden}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#cfd5e0;border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ===== Layout ===== */
+.app{display:grid;grid-template-columns:232px 1fr;height:100vh}
+.app.collapsed{grid-template-columns:72px 1fr}
+
+/* ===== Sidebar ===== */
+.sidebar{background:linear-gradient(180deg,#141925 0%,#10141f 100%);display:flex;flex-direction:column;color:var(--sb-text);overflow:hidden}
+.brand{display:flex;align-items:center;gap:10px;padding:18px 20px;border-bottom:1px solid rgba(255,255,255,.06)}
+.brand .logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--brand-500),var(--brand-700));display:grid;place-items:center;flex-shrink:0;box-shadow:0 4px 12px rgba(255,122,26,.4)}
+.brand .logo svg{width:20px;height:20px}
+.brand .txt{font-weight:700;color:#fff;font-size:15px;line-height:1.2;white-space:nowrap}
+.brand .txt small{display:block;font-size:10px;color:var(--text-3);font-weight:400;letter-spacing:2px}
+.app.collapsed .brand .txt{display:none}
+
+.nav{flex:1;overflow-y:auto;padding:10px 12px}
+.nav-group{margin-bottom:6px}
+.nav-label{font-size:10px;letter-spacing:1.5px;color:#5b657a;padding:12px 12px 6px;text-transform:uppercase;font-weight:600}
+.app.collapsed .nav-label{text-align:center;font-size:8px;padding:10px 0 4px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:9px;cursor:pointer;color:var(--sb-text);font-size:13.5px;font-weight:500;position:relative;transition:.18s;white-space:nowrap;margin-bottom:2px}
+.nav-item:hover{background:rgba(255,255,255,.05);color:#fff}
+.nav-item.active{background:linear-gradient(90deg,rgba(255,122,26,.18),rgba(255,122,26,.02));color:#fff}
+.nav-item.active::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--brand-500)}
+.nav-item .ico{width:18px;height:18px;flex-shrink:0;opacity:.9}
+.nav-item.active .ico{opacity:1}
+.nav-item .badge{margin-left:auto;background:var(--danger);color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:20px;min-width:18px;text-align:center}
+.app.collapsed .nav-item .label,.app.collapsed .nav-item .badge{display:none}
+.app.collapsed .nav-item{justify-content:center;padding:11px}
+
+/* ===== Main ===== */
+.main{display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:60px;background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;padding:0 22px;flex-shrink:0;z-index:10}
+.burger{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;cursor:pointer;color:var(--text-2);transition:.15s}
+.burger:hover{background:var(--fill)}
+.search{flex:1;max-width:380px;position:relative}
+.search input{width:100%;height:38px;border:1px solid var(--border);background:var(--fill);border-radius:10px;padding:0 14px 0 38px;font-family:var(--font);font-size:13px;color:var(--text-1);outline:none;transition:.15s}
+.search input:focus{border-color:var(--brand-400);background:#fff;box-shadow:0 0 0 3px var(--brand-50)}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text-3)}
+.topbar .spacer{flex:1}
+.tb-btn{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;cursor:pointer;color:var(--text-2);position:relative;transition:.15s}
+.tb-btn:hover{background:var(--fill)}
+.tb-btn .dot{position:absolute;top:7px;right:8px;background:var(--danger);color:#fff;font-size:9px;font-weight:700;padding:0 5px;border-radius:10px;min-width:15px;height:15px;display:grid;place-items:center;line-height:1}
+.userchip{display:flex;align-items:center;gap:9px;padding:5px 10px 5px 6px;border-radius:30px;cursor:pointer;transition:.15s}
+.userchip:hover{background:var(--fill)}
+.userchip .ava{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--teal-500),var(--teal-600));color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.userchip .meta{line-height:1.25}
+.userchip .meta b{font-size:13px;font-weight:600}
+.userchip .meta small{font-size:11px;color:var(--text-3)}
+
+.content{flex:1;overflow-y:auto;padding:24px 26px 40px}
+.page{display:none;animation:fade .4s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.page-head h1{font-size:21px;font-weight:700;letter-spacing:-.3px}
+.page-head .crumb{font-size:12px;color:var(--text-3);margin-bottom:4px}
+.page-head .crumb b{color:var(--brand-600)}
+.head-actions{display:flex;gap:10px;align-items:center}
+
+/* ===== Buttons & tags ===== */
+.btn{height:38px;padding:0 16px;border-radius:10px;border:1px solid var(--border);background:#fff;color:var(--text-1);font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:var(--brand-400);color:var(--brand-600)}
+.btn.primary{background:linear-gradient(135deg,var(--brand-500),var(--brand-600));border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(255,122,26,.28)}
+.btn.primary:hover{filter:brightness(1.05);color:#fff}
+.btn.ghost{background:var(--fill);border-color:transparent}
+.btn.sm{height:30px;padding:0 11px;font-size:12px;border-radius:8px}
+.btn.danger:hover{border-color:var(--danger);color:var(--danger)}
+.btn.tealp{background:var(--teal-500);border-color:transparent;color:#fff}
+.btn.tealp:hover{background:var(--teal-600);color:#fff}
+
+.tag{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:7px;font-size:12px;font-weight:600;line-height:1}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.tag.s1{color:#B45309;background:#FEF3C7} .tag.s2{color:#1D4ED8;background:#DBEAFE}
+.tag.s3,.tag.s4,.tag.s5{color:var(--brand-700);background:var(--brand-50)}
+.tag.s6{color:var(--teal-600);background:var(--teal-50)} .tag.s7{color:#15803D;background:#DCFCE7}
+.tag.s8{color:#64748B;background:#F1F5F9}
+.tag.lv-high{color:#B91C1C;background:#FEE2E2} .tag.lv-mid{color:#B45309;background:#FEF3C7} .tag.lv-low{color:#475569;background:#F1F5F9}
+.pulse::after{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;margin-left:1px;animation:blink 1.3s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* ===== Cards ===== */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-card)}
+.card-h{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--border)}
+.card-h h3{font-size:14.5px;font-weight:600}
+.card-h .sub{font-size:11.5px;color:var(--text-3);font-weight:400}
+
+/* stat cards */
+.stat-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 16px 14px;position:relative;overflow:hidden;box-shadow:var(--shadow-card)}
+.stat::after{content:"";position:absolute;right:-18px;top:-18px;width:74px;height:74px;border-radius:50%;background:var(--accent,var(--brand-50));opacity:.5}
+.stat .ico{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--accent,var(--brand-50));color:var(--accentc,var(--brand-600));position:relative;z-index:1}
+.stat .lbl{font-size:12px;color:var(--text-3);margin:12px 0 4px;position:relative;z-index:1}
+.stat .val{font-size:27px;font-weight:800;letter-spacing:-.5px;position:relative;z-index:1;line-height:1}
+.stat .val small{font-size:14px;font-weight:600;color:var(--text-3)}
+.stat .delta{font-size:11.5px;font-weight:600;margin-top:7px;display:inline-flex;align-items:center;gap:3px;position:relative;z-index:1}
+.delta.up{color:var(--success)} .delta.down{color:var(--danger)} .delta.warn{color:var(--warning)}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+.chart{width:100%;height:280px;padding:8px}
+
+/* ===== Table ===== */
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--border)}
+.field{height:36px;border:1px solid var(--border);background:var(--fill);border-radius:9px;padding:0 12px;font-family:var(--font);font-size:13px;color:var(--text-1);outline:none}
+.field:focus{border-color:var(--brand-400);background:#fff}
+select.field{cursor:pointer;padding-right:26px;-webkit-appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238A92A6' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 9px center}
+.tabs{display:flex;gap:4px;padding:12px 18px 0}
+.tab{padding:8px 15px;font-size:13px;font-weight:600;color:var(--text-3);cursor:pointer;border-radius:9px 9px 0 0;position:relative;transition:.15s}
+.tab:hover{color:var(--text-1)}
+.tab.active{color:var(--brand-600)}
+.tab.active::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2.5px;background:var(--brand-500);border-radius:3px}
+.tab .cnt{font-size:11px;background:var(--fill);padding:0 6px;border-radius:10px;margin-left:5px;color:var(--text-3)}
+.tab.active .cnt{background:var(--brand-50);color:var(--brand-600)}
+table{width:100%;border-collapse:collapse}
+thead th{text-align:left;font-size:12px;font-weight:600;color:var(--text-3);padding:12px 18px;background:#FAFBFC;border-bottom:1px solid var(--border);white-space:nowrap}
+tbody td{padding:13px 18px;font-size:13px;border-bottom:1px solid var(--border);color:var(--text-2);white-space:nowrap}
+tbody tr{transition:.12s}
+tbody tr:hover{background:var(--brand-50)}
+tbody tr:last-child td{border-bottom:none}
+td .mono{color:var(--text-1);font-weight:600}
+.uava{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#94A3B8,#64748B);color:#fff;display:inline-grid;place-items:center;font-size:11px;font-weight:700;margin-right:8px;vertical-align:middle}
+.u-cell{display:flex;align-items:center}
+.pager{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;font-size:12.5px;color:var(--text-3)}
+.pages{display:flex;gap:5px}
+.pg{min-width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:#fff;display:grid;place-items:center;cursor:pointer;font-size:12.5px;color:var(--text-2);font-weight:600}
+.pg.active{background:var(--brand-500);border-color:var(--brand-500);color:#fff}
+.pg:hover:not(.active){border-color:var(--brand-400);color:var(--brand-600)}
+
+/* ===== Drawer ===== */
+.scrim{position:fixed;inset:0;background:rgba(20,25,37,.5);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:.25s;z-index:50}
+.scrim.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:480px;max-width:92vw;background:var(--card);box-shadow:var(--shadow-pop);transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);z-index:51;display:flex;flex-direction:column}
+.drawer.show{transform:none}
+.drawer-h{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.drawer-h h3{font-size:16px;font-weight:700}
+.drawer-b{flex:1;overflow-y:auto;padding:22px}
+.drawer-f{padding:16px 22px;border-top:1px solid var(--border);display:flex;gap:10px}
+.x{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;cursor:pointer;color:var(--text-3)}
+.x:hover{background:var(--fill);color:var(--text-1)}
+.kv{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px dashed var(--border);font-size:13px}
+.kv .k{color:var(--text-3)} .kv .v{font-weight:600;color:var(--text-1)}
+.docs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.doc{border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--fill)}
+.doc .ph{height:108px;display:grid;place-items:center;color:var(--text-3);background:repeating-linear-gradient(45deg,#eef1f6,#eef1f6 10px,#e7ebf2 10px,#e7ebf2 20px)}
+.doc .cap{padding:8px 10px;font-size:11.5px;color:var(--text-2);font-weight:600;background:#fff;border-top:1px solid var(--border)}
+.field-area{width:100%;border:1px solid var(--border);background:var(--fill);border-radius:10px;padding:10px 12px;font-family:var(--font);font-size:13px;resize:vertical;min-height:72px;outline:none}
+.field-area:focus{border-color:var(--brand-400);background:#fff}
+.sec-label{font-size:11px;letter-spacing:1px;color:var(--text-3);font-weight:700;text-transform:uppercase;margin:18px 0 8px}
+
+/* config */
+.cfg-row{display:flex;align-items:center;justify-content:space-between;padding:15px 0;border-bottom:1px solid var(--border)}
+.cfg-row .info b{font-size:13.5px;font-weight:600}
+.cfg-row .info small{display:block;color:var(--text-3);font-size:12px;margin-top:2px}
+.switch{width:46px;height:26px;border-radius:20px;background:#cfd5e0;position:relative;cursor:pointer;transition:.2s;flex-shrink:0}
+.switch.on{background:var(--brand-500)}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch.on::after{left:23px}
+.cfg-input{width:96px;height:34px;border:1px solid var(--border);border-radius:8px;text-align:right;padding:0 10px;font-family:var(--font);font-weight:600;font-variant-numeric:tabular-nums;outline:none}
+.cfg-input:focus{border-color:var(--brand-400)}
+
+.wordcloud{display:flex;flex-wrap:wrap;gap:9px;padding:18px;align-content:flex-start}
+.wc{padding:5px 12px;border-radius:20px;font-weight:600;background:var(--brand-50);color:var(--brand-700)}
+.wc.t{background:var(--teal-50);color:var(--teal-600)}
+
+.toast{position:fixed;top:74px;left:50%;transform:translateX(-50%) translateY(-20px);background:var(--text-1);color:#fff;padding:11px 20px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:var(--shadow-pop);opacity:0;pointer-events:none;transition:.3s;z-index:99;display:flex;align-items:center;gap:8px}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text-2);padding:0 18px 14px}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:middle}
+@media(max-width:1200px){.stat-grid{grid-template-columns:repeat(3,1fr)}.grid-2,.grid-3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7z"/></svg></div>
+      <div class="txt">闪送校园<small>FLASHCAMPUS</small></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+  </aside>
+
+  <!-- ===== MAIN ===== -->
+  <div class="main">
+    <header class="topbar">
+      <div class="burger" onclick="document.getElementById('app').classList.toggle('collapsed')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+        <input placeholder="搜索订单号 / 用户 / 骑手…">
+      </div>
+      <div class="spacer"></div>
+      <div class="tb-btn" title="异常预警"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span class="dot">5</span></div>
+      <div class="tb-btn" title="通知"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="dot">3</span></div>
+      <div class="userchip">
+        <div class="ava">管</div>
+        <div class="meta"><b>管理员</b><small>超级管理员</small></div>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A92A6" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+    </header>
+
+    <div class="content" id="content">
+      <!-- ============ 数据驾驶舱 ============ -->
+      <section class="page active" data-page="dashboard">
+        <div class="page-head">
+          <div><div class="crumb">首页 / <b>数据驾驶舱</b></div><h1>数据驾驶舱</h1></div>
+          <div class="head-actions">
+            <span style="font-size:12px;color:var(--text-3)" class="num" id="clock"></span>
+            <button class="btn ghost sm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg> 自动刷新 30s</button>
+          </div>
+        </div>
+        <div class="stat-grid" id="statGrid"></div>
+        <div class="grid-2" style="margin-bottom:16px">
+          <div class="card"><div class="card-h"><h3>订单量趋势</h3><span class="sub">近 30 天</span></div><div class="chart" id="c_trend"></div></div>
+          <div class="card"><div class="card-h"><h3>配送类型占比</h3><span class="sub">本月</span></div><div class="chart" id="c_pie"></div></div>
+        </div>
+        <div class="grid-3">
+          <div class="card"><div class="card-h"><h3>收入构成</h3><span class="sub">平台抽成 vs 骑手收入</span></div><div class="chart" id="c_rev"></div></div>
+          <div class="card">
+            <div class="card-h"><h3>异常订单预警</h3><span class="sub" style="color:var(--danger)">5 条待处理</span></div>
+            <div id="anomMini" style="padding:6px 4px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 骑手审核 ============ -->
+      <section class="page" data-page="audit">
+        <div class="page-head">
+          <div><div class="crumb">用户管理 / <b>骑手审核</b></div><h1>骑手审核</h1></div>
+          <div class="head-actions"><button class="btn ghost"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7"/></svg> 刷新</button></div>
+        </div>
+        <div class="card">
+          <div class="tabs">
+            <div class="tab active">待审核<span class="cnt">8</span></div>
+            <div class="tab">已通过<span class="cnt">142</span></div>
+            <div class="tab">已拒绝<span class="cnt">7</span></div>
+          </div>
+          <table><thead><tr><th>申请人</th><th>手机号</th><th>身份证</th><th>提交时间</th><th>资料</th><th style="text-align:right">操作</th></tr></thead>
+          <tbody id="auditBody"></tbody></table>
+        </div>
+      </section>
+
+      <!-- ============ 骑手实时地图 ============ -->
+      <section class="page" data-page="ridermap">
+        <div class="page-head">
+          <div><div class="crumb">骑手管理 / <b>实时位置监控</b></div><h1>骑手实时监控</h1></div>
+          <div class="head-actions">
+            <span class="tag s7" style="height:30px">在线 23</span>
+            <span class="tag s3" style="height:30px">配送中 8</span>
+            <button class="btn ghost sm">热力图</button>
+          </div>
+        </div>
+        <div class="card" style="overflow:hidden">
+          <div style="display:grid;grid-template-columns:1fr 280px">
+            <div id="mapArea" style="height:560px;position:relative;background:
+              radial-gradient(circle at 30% 40%,rgba(17,181,164,.08),transparent 40%),
+              radial-gradient(circle at 70% 60%,rgba(255,122,26,.08),transparent 40%),
+              linear-gradient(#eef2f7,#e8edf4)">
+            </div>
+            <div style="border-left:1px solid var(--border);overflow-y:auto;height:560px">
+              <div style="padding:13px 16px;border-bottom:1px solid var(--border);font-weight:600;font-size:13px">骑手列表</div>
+              <div id="riderList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 订单管理 ============ -->
+      <section class="page" data-page="orders">
+        <div class="page-head">
+          <div><div class="crumb">订单管理 / <b>全部订单</b></div><h1>订单管理</h1></div>
+          <div class="head-actions"><button class="btn ghost"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg> 导出 Excel</button></div>
+        </div>
+        <div class="card">
+          <div class="tabs">
+            <div class="tab active">全部<span class="cnt">128</span></div>
+            <div class="tab">待接单<span class="cnt">12</span></div>
+            <div class="tab">配送中<span class="cnt">8</span></div>
+            <div class="tab">已完成<span class="cnt">101</span></div>
+            <div class="tab">已取消<span class="cnt">7</span></div>
+          </div>
+          <div class="toolbar">
+            <input class="field" placeholder="订单号" style="width:160px">
+            <select class="field"><option>全部类型</option><option>外卖配送</option><option>快递代取</option><option>文件送达</option><option>物品配送</option></select>
+            <input class="field" type="date" style="width:150px">
+            <button class="btn primary sm">查询</button><button class="btn sm">重置</button>
+          </div>
+          <table><thead><tr><th>订单号</th><th>类型</th><th>物品</th><th>收货</th><th>状态</th><th>配送费</th><th>骑手</th><th>下单时间</th><th style="text-align:right">操作</th></tr></thead>
+          <tbody id="orderBody"></tbody></table>
+          <div class="pager"><span>共 128 条</span><div class="pages"><span class="pg">‹</span><span class="pg active">1</span><span class="pg">2</span><span class="pg">3</span><span class="pg">…</span><span class="pg">7</span><span class="pg">›</span></div></div>
+        </div>
+      </section>
+
+      <!-- ============ 异常订单 ============ -->
+      <section class="page" data-page="anomaly">
+        <div class="page-head">
+          <div><div class="crumb">订单管理 / <b>异常订单预警</b></div><h1>异常订单预警 <span style="font-size:12px;font-weight:600;color:#fff;background:var(--danger);padding:2px 9px;border-radius:20px;vertical-align:middle">AI</span></h1></div>
+        </div>
+        <div class="card">
+          <div class="toolbar">
+            <select class="field"><option>全部类型</option><option>超时</option><option>负面评价</option><option>轨迹异常</option></select>
+            <select class="field"><option>全部级别</option><option>高</option><option>中</option><option>低</option></select>
+            <span style="font-size:12px;color:var(--text-3);margin-left:auto">规则引擎 + 3σ 统计检测 + 负面评价聚类</span>
+          </div>
+          <table><thead><tr><th>订单号</th><th>异常类型</th><th>级别</th><th>骑手</th><th>说明</th><th>状态</th><th style="text-align:right">操作</th></tr></thead>
+          <tbody id="anomBody"></tbody></table>
+        </div>
+      </section>
+
+      <!-- ============ AI 运营 · 派单决策 ============ -->
+      <section class="page" data-page="ai">
+        <div class="page-head">
+          <div><div class="crumb">AI 运营 / <b>智能看板</b></div><h1>AI 运营看板</h1></div>
+          <div class="head-actions">
+            <button class="btn ghost sm" onclick="switchAiTab(this,0)">派单决策</button>
+            <button class="btn ghost sm" onclick="switchAiTab(this,1)">评价分析</button>
+            <button class="btn ghost sm" onclick="switchAiTab(this,2)">ETA 误差</button>
+          </div>
+        </div>
+        <div id="aiTab0">
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-h"><h3>派单决策日志</h3><span class="sub">点击行查看因子得分</span></div>
+              <table><thead><tr><th>订单号</th><th>派给骑手</th><th>综合分</th><th>候选数</th><th>结果</th></tr></thead><tbody id="dispBody"></tbody></table>
+            </div>
+            <div class="card">
+              <div class="card-h"><h3>决策因子雷达</h3><span class="sub" id="radarOrder">FC..0042</span></div>
+              <div class="chart" id="c_radar" style="height:300px"></div>
+            </div>
+          </div>
+        </div>
+        <div id="aiTab1" style="display:none">
+          <div class="grid-2" style="margin-bottom:16px">
+            <div class="card"><div class="card-h"><h3>评价情感占比</h3><span class="sub">大模型情感分析</span></div><div class="chart" id="c_senti"></div></div>
+            <div class="card"><div class="card-h"><h3>高频标签词云</h3></div><div class="wordcloud" id="wcloud"></div></div>
+          </div>
+          <div class="card"><div class="card-h"><h3>骑手口碑画像 Top 5</h3></div>
+            <table><thead><tr><th>骑手</th><th>评分</th><th>好评率</th><th>口碑标签</th></tr></thead><tbody id="repBody"></tbody></table>
+          </div>
+        </div>
+        <div id="aiTab2" style="display:none">
+          <div class="card"><div class="card-h"><h3>ETA 预测 vs 实际</h3><span class="sub">平均误差 MAE 3.2 min ↓</span></div><div class="chart" id="c_eta" style="height:320px"></div></div>
+        </div>
+      </section>
+
+      <!-- ============ 系统设置 ============ -->
+      <section class="page" data-page="config">
+        <div class="page-head">
+          <div><div class="crumb">系统设置 / <b>平台配置</b></div><h1>系统设置</h1></div>
+          <div class="head-actions"><button class="btn primary" onclick="toast('配置已保存，将影响后续新订单')">保存配置</button></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-h"><h3>配送费规则</h3><span class="sub">flash_campus_base · system_config</span></div>
+            <div style="padding:6px 18px 16px">
+              <div class="cfg-row"><div class="info"><b>基础配送费</b><small>delivery.base_fee（元，2 公里内）</small></div><input class="cfg-input" value="3.00"></div>
+              <div class="cfg-row"><div class="info"><b>每公里加价</b><small>delivery.distance_unit_fee（元/km）</small></div><input class="cfg-input" value="1.00"></div>
+              <div class="cfg-row"><div class="info"><b>重量加价</b><small>超 5kg 每公斤（元）</small></div><input class="cfg-input" value="0.50"></div>
+              <div class="cfg-row"><div class="info"><b>高峰时段加价</b><small>11:30-13:00 / 17:30-19:00（元）</small></div><input class="cfg-input" value="1.00"></div>
+              <div class="cfg-row"><div class="info"><b>平台抽成比例</b><small>platform.commission_rate</small></div><input class="cfg-input" value="0.20"></div>
+              <div class="cfg-row" style="border:none"><div class="info"><b>骑手可见半径</b><small>rider.radius_km（km）</small></div><input class="cfg-input" value="5.0"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>派单模式 & AI 能力开关</h3><span class="sub">可热切换 · 失效自动降级</span></div>
+            <div style="padding:6px 18px 16px">
+              <div class="cfg-row"><div class="info"><b>智能派单模式</b><small>开启=系统派单 / 关闭=骑手抢单</small></div><div class="switch on" onclick="this.classList.toggle('on')"></div></div>
+              <div class="cfg-row"><div class="info"><b>AI 智能客服（RAG）</b><small>失效降级人工 / FAQ</small></div><div class="switch on" onclick="this.classList.toggle('on')"></div></div>
+              <div class="cfg-row"><div class="info"><b>自然语言下单</b><small>失效降级普通表单</small></div><div class="switch on" onclick="this.classList.toggle('on')"></div></div>
+              <div class="cfg-row"><div class="info"><b>ETA 智能预测</b><small>下单 / 追踪展示预计送达</small></div><div class="switch on" onclick="this.classList.toggle('on')"></div></div>
+              <div class="cfg-row" style="border:none"><div class="info"><b>异常订单预警</b><small>超时 / 负面 / 轨迹异常</small></div><div class="switch" onclick="this.classList.toggle('on')"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Drawer (审核) ===== -->
+<div class="scrim" id="scrim" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-h"><h3>骑手审核</h3><div class="x" onclick="closeDrawer()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></div></div>
+  <div class="drawer-b" id="drawerBody"></div>
+  <div class="drawer-f">
+    <button class="btn tealp" style="flex:1" onclick="auditDone('通过')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg> 通过</button>
+    <button class="btn danger" style="flex:1" onclick="auditDone('拒绝')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg> 拒绝</button>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 菜单 ============ */
+const I={
+  dash:'<path d="M3 13h8V3H3zM13 21h8V8h-8zM13 3v3h8V3zM3 17v4h8v-4z"/>',
+  user:'<circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.1a4 4 0 0 1 0 7.8M21 21v-2a4 4 0 0 0-3-3.9"/>',
+  check:'<path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14.1l-3-3"/>',
+  bike:'<circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6h-3l-2.5 8.5M9 6l3 6h6.5"/>',
+  map:'<path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3-6-3z"/><path d="M9 3v15M15 6v15"/>',
+  box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+  alert:'<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+  ai:'<rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4M9 2h6M9 14h.01M15 14h.01M8 20l-2 2M16 20l2 2"/>',
+  chart:'<path d="M3 3v18h18M7 16l4-4 4 4 5-6"/>',
+  cog:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.81 1.17V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15H4a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 6 9.4l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 11 4.6V4a2 2 0 0 1 4 0v.09A1.65 1.65 0 0 0 18 6l.06-.06a2 2 0 1 1 2.83 2.83L20.83 9A1.65 1.65 0 0 0 19.4 11H21a2 2 0 0 1 0 4z"/>'
+};
+const MENU=[
+  {group:'核心',items:[{id:'dashboard',name:'数据驾驶舱',ico:'dash'}]},
+  {group:'用户与骑手',items:[
+    {id:'audit',name:'骑手审核',ico:'check',badge:8},
+    {id:'ridermap',name:'实时位置监控',ico:'map'},
+  ]},
+  {group:'订单',items:[
+    {id:'orders',name:'订单管理',ico:'box'},
+    {id:'anomaly',name:'异常订单',ico:'alert',badge:5},
+  ]},
+  {group:'智能 & 配置',items:[
+    {id:'ai',name:'AI 运营看板',ico:'ai'},
+    {id:'config',name:'系统设置',ico:'cog'},
+  ]},
+];
+const nav=document.getElementById('nav');
+MENU.forEach(g=>{
+  const lab=document.createElement('div');lab.className='nav-label';lab.textContent=g.group;nav.appendChild(lab);
+  g.items.forEach(it=>{
+    const el=document.createElement('div');el.className='nav-item'+(it.id==='dashboard'?' active':'');el.dataset.target=it.id;
+    el.innerHTML=`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">${I[it.ico]}</svg><span class="label">${it.name}</span>${it.badge?`<span class="badge">${it.badge}</span>`:''}`;
+    el.onclick=()=>go(it.id,el);
+    nav.appendChild(el);
+  });
+});
+function go(id,el){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelector(`.page[data-page="${id}"]`).classList.add('active');
+  document.getElementById('content').scrollTop=0;
+  if(charts[id])setTimeout(()=>charts[id].forEach(c=>c&&c.resize()),50);
+}
+
+/* ============ Mock 数据 ============ */
+const NAMES=['张三','李四','王伟','刘洋','陈晨','赵磊','孙悦','周杰','吴昊','郑爽','黄涛','徐峰'];
+const TYPES={1:'外卖配送',2:'快递代取',3:'文件送达',4:'物品配送'};
+const STAT={1:'待支付',2:'待接单',3:'已接单',4:'取货中',5:'配送中',6:'已送达',7:'已完成',8:'已取消'};
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rnd(0,a.length-1)];
+
+/* 指标卡 */
+const STATS=[
+  {lbl:'今日订单',val:'156',delta:'+12%',d:'up',ico:'box',a:'var(--brand-50)',c:'var(--brand-600)'},
+  {lbl:'今日交易额',val:'<small>¥</small>780',delta:'+8%',d:'up',ico:'chart',a:'var(--teal-50)',c:'var(--teal-600)'},
+  {lbl:'在线骑手',val:'23',delta:'实时',d:'up',ico:'bike',a:'#EFF6FF',c:'#2563EB'},
+  {lbl:'活跃用户',val:'89',delta:'+5%',d:'up',ico:'user',a:'#F5F3FF',c:'#7C3AED'},
+  {lbl:'待接单',val:'12',delta:'积压偏高',d:'warn',ico:'alert',a:'#FEF3C7',c:'#B45309'},
+  {lbl:'配送中',val:'8',delta:'正常',d:'up',ico:'map',a:'#ECFDF5',c:'#059669'},
+];
+document.getElementById('statGrid').innerHTML=STATS.map(s=>`
+  <div class="stat" style="--accent:${s.a};--accentc:${s.c}">
+    <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">${I[s.ico]}</svg></div>
+    <div class="lbl">${s.lbl}</div><div class="val num">${s.val}</div>
+    <div class="delta ${s.d}">${s.d==='up'?'▲':s.d==='down'?'▼':'●'} ${s.delta}</div>
+  </div>`).join('');
+
+/* 审核数据 */
+const AUDITS=Array.from({length:8},(_,i)=>({name:NAMES[i],phone:'138****'+rnd(1000,9999),id:'110101****'+rnd(1000,9999),time:`05-${rnd(28,31)} ${rnd(9,18)}:${rnd(10,59)}`}));
+let curAudit=0;
+document.getElementById('auditBody').innerHTML=AUDITS.map((a,i)=>`
+  <tr><td><div class="u-cell"><span class="uava">${a.name[0]}</span><b class="mono">${a.name}</b></div></td>
+  <td class="num">${a.phone}</td><td class="num">${a.id}</td><td class="num">${a.time}</td>
+  <td><span class="tag s2">待审核</span></td>
+  <td style="text-align:right"><button class="btn sm primary" onclick="openAudit(${i})">查看证件</button></td></tr>`).join('');
+
+function openAudit(i){
+  curAudit=i;const a=AUDITS[i];
+  document.getElementById('drawerBody').innerHTML=`
+    <div class="sec-label">实名信息</div>
+    <div class="kv"><span class="k">真实姓名</span><span class="v">${a.name}</span></div>
+    <div class="kv"><span class="k">手机号</span><span class="v num">${a.phone}</span></div>
+    <div class="kv"><span class="k">身份证号</span><span class="v num">${a.id}</span></div>
+    <div class="kv"><span class="k">申请时间</span><span class="v num">2026-${a.time}</span></div>
+    <div class="sec-label">证件照片（点击可放大）</div>
+    <div class="docs">
+      <div class="doc"><div class="ph"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m3 17 4-4 3 3 5-5 6 6"/></svg></div><div class="cap">学生证</div></div>
+      <div class="doc"><div class="ph"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m3 17 4-4 3 3 5-5 6 6"/></svg></div><div class="cap">身份证 · 正面</div></div>
+      <div class="doc"><div class="ph"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m3 17 4-4 3 3 5-5 6 6"/></svg></div><div class="cap">身份证 · 反面</div></div>
+      <div class="doc"><div class="ph" style="color:var(--success)"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div class="cap">人脸核验 · 已通过</div></div>
+    </div>
+    <div class="sec-label">审核备注</div>
+    <textarea class="field-area" id="auditRemark" placeholder="拒绝时必填，例：身份证照片模糊，请重新上传…">认证资料完整，信息一致</textarea>`;
+  document.getElementById('scrim').classList.add('show');
+  document.getElementById('drawer').classList.add('show');
+}
+function closeDrawer(){document.getElementById('scrim').classList.remove('show');document.getElementById('drawer').classList.remove('show')}
+function auditDone(res){
+  if(res==='拒绝'&&!document.getElementById('auditRemark').value.trim()){toast('拒绝时必须填写审核备注',1);return;}
+  closeDrawer();toast(`已${res} · ${AUDITS[curAudit].name} 的骑手申请`);
+  const badge=document.querySelector('.nav-item[data-target="audit"] .badge');
+  badge.textContent=Math.max(0,parseInt(badge.textContent)-1);
+}
+
+/* 骑手列表 + 地图点 */
+const RIDERS=Array.from({length:18},(_,i)=>({name:NAMES[i%12],st:pick([1,1,2,2,2,0]),orders:rnd(0,3),x:rnd(8,88),y:rnd(8,88)}));
+document.getElementById('riderList').innerHTML=RIDERS.map(r=>{
+  const m={1:['空闲','s7'],2:['配送中','s3'],0:['离线','s8']}[r.st];
+  return `<div style="display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid var(--border);cursor:pointer" onmouseover="this.style.background='var(--brand-50)'" onmouseout="this.style.background=''">
+    <span class="uava">${r.name[0]}</span><div style="flex:1"><b style="font-size:13px">${r.name}</b><div style="font-size:11px;color:var(--text-3)" class="num">${r.st===2?r.orders+' 单进行中':'—'}</div></div>
+    <span class="tag ${m[1]}">${m[0]}</span></div>`}).join('');
+const mapArea=document.getElementById('mapArea');
+RIDERS.forEach(r=>{
+  if(r.st===0)return;
+  const color=r.st===2?'#FF7A1A':'#11B5A4';
+  const p=document.createElement('div');
+  p.style.cssText=`position:absolute;left:${r.x}%;top:${r.y}%;width:30px;height:30px;border-radius:50%;background:${color};display:grid;place-items:center;color:#fff;box-shadow:0 4px 10px ${color}66;transform:translate(-50%,-50%);transition:.4s;cursor:pointer`;
+  p.innerHTML=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6h-3l-2.5 8.5M9 6l3 6h6.5"/></svg>`;
+  if(r.st===2){const ring=document.createElement('div');ring.style.cssText=`position:absolute;inset:-6px;border-radius:50%;border:2px solid ${color};opacity:.5;animation:ping 2s infinite`;p.appendChild(ring);}
+  mapArea.appendChild(p);
+});
+const sp=document.createElement('style');sp.textContent='@keyframes ping{0%{transform:scale(1);opacity:.6}100%{transform:scale(2.2);opacity:0}}';document.head.appendChild(sp);
+// 校园标注
+const campus=document.createElement('div');campus.style.cssText='position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(255,255,255,.85);padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600;color:var(--text-2);box-shadow:var(--shadow-card)';campus.textContent='桂林电子科技大学 · 主校区';mapArea.appendChild(campus);
+
+/* 订单数据 */
+const orderBody=document.getElementById('orderBody');
+orderBody.innerHTML=Array.from({length:9},(_,i)=>{
+  const t=rnd(1,4),s=pick([2,3,5,5,7,7,7,8]),rider=s>2&&s!==8?pick(NAMES):'—';
+  return `<tr><td class="mono">FC2026060${rnd(1000,9999)}</td><td>${TYPES[t]}</td>
+  <td>${pick(['麻辣香锅+米饭','顺丰快递','打印资料','水果一箱','奶茶两杯','文件袋'])}</td>
+  <td>${rnd(1,18)}号楼${rnd(101,605)}</td>
+  <td><span class="tag s${s} ${s===2?'pulse':''}">${STAT[s]}</span></td>
+  <td class="num">¥${(rnd(30,90)/10).toFixed(2)}</td><td>${rider}</td>
+  <td class="num">06-02 ${rnd(10,19)}:${rnd(10,59)}</td>
+  <td style="text-align:right"><button class="btn sm">详情</button></td></tr>`}).join('');
+
+/* 异常订单 */
+const ANOM=[
+  {no:'FC..7781',type:'⏱ 超时',lv:'high',rider:'张三',desc:'配送超时 18 分钟',st:'待处理'},
+  {no:'FC..7755',type:'💬 负面评价',lv:'mid',rider:'李四',desc:'差评聚类：撒漏×2',st:'待处理'},
+  {no:'FC..7720',type:'🛰 轨迹异常',lv:'mid',rider:'王伟',desc:'偏离路线 0.8km',st:'待处理'},
+  {no:'FC..7702',type:'⏱ 超时',lv:'low',rider:'刘洋',desc:'取货延迟 6 分钟',st:'处理中'},
+  {no:'FC..7688',type:'💬 负面评价',lv:'low',rider:'陈晨',desc:'态度反馈',st:'待处理'},
+];
+const lvName={high:'🔴 高',mid:'🟡 中',low:'⚪ 低'};
+document.getElementById('anomBody').innerHTML=ANOM.map(a=>`
+  <tr><td class="mono">${a.no}</td><td>${a.type}</td><td><span class="tag lv-${a.lv}">${lvName[a.lv]}</span></td>
+  <td>${a.rider}</td><td>${a.desc}</td><td><span class="tag ${a.st==='待处理'?'s1':'s2'}">${a.st}</span></td>
+  <td style="text-align:right"><button class="btn sm primary" onclick="toast('已打开处置面板')">处理</button></td></tr>`).join('');
+document.getElementById('anomMini').innerHTML=ANOM.map(a=>`
+  <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border)">
+    <span class="tag lv-${a.lv}" style="min-width:42px;justify-content:center">${lvName[a.lv]}</span>
+    <div style="flex:1"><b style="font-size:12.5px">${a.no}</b> <span style="font-size:12px;color:var(--text-3)">${a.type}</span><div style="font-size:11.5px;color:var(--text-3)">${a.desc}</div></div>
+  </div>`).join('');
+
+/* 派单决策 */
+const DISP=[
+  {no:'FC..0042',rider:'张三',score:92,n:5,scores:[95,88,90,96,85]},
+  {no:'FC..0041',rider:'李四',score:88,n:4,scores:[90,82,86,92,80]},
+  {no:'FC..0039',rider:'王伟',score:85,n:6,scores:[82,90,88,80,84]},
+  {no:'FC..0036',rider:'刘洋',score:81,n:3,scores:[78,85,80,88,75]},
+];
+document.getElementById('dispBody').innerHTML=DISP.map((d,i)=>`
+  <tr style="cursor:pointer" onclick="showRadar(${i},this)"><td class="mono">${d.no}</td><td>${d.rider}</td>
+  <td><b style="color:var(--brand-600)" class="num">${d.score}</b></td><td class="num">${d.n}</td>
+  <td><span class="tag s7">已派单</span></td></tr>`).join('');
+
+/* 口碑画像 */
+document.getElementById('repBody').innerHTML=[['张三',4.9,'98%',['速度快','态度好','准时']],['李四',4.8,'96%',['礼貌','认真']],['王伟',4.7,'94%',['快','稳']],['刘洋',4.6,'92%',['热情']],['陈晨',4.5,'90%',['准时']]]
+  .map(r=>`<tr><td><div class="u-cell"><span class="uava">${r[0][0]}</span><b>${r[0]}</b></div></td>
+  <td><b style="color:var(--brand-600)">⭐ ${r[1]}</b></td><td class="num">${r[2]}</td>
+  <td>${r[3].map(t=>`<span class="wc" style="display:inline-block;padding:2px 9px;font-size:11px;margin:2px">${t}</span>`).join('')}</td></tr>`).join('');
+
+/* 词云 */
+const WORDS=[['速度快',30],['态度好',26],['准时',24],['礼貌',20],['认真',18],['好评',17],['很快',15],['撒漏',13],['热情',12],['专业',11],['稳',10],['偶尔超时',9]];
+document.getElementById('wcloud').innerHTML=WORDS.map((w,i)=>`<span class="wc ${i%3===2?'t':''}" style="font-size:${11+w[1]*0.4}px">${w[0]}</span>`).join('');
+
+/* ============ ECharts ============ */
+const charts={};
+const FC=['#FF7A1A','#11B5A4','#3B82F6','#F59E0B','#16A34A','#8B5CF6'];
+const base={textStyle:{fontFamily:'Sora',color:'#4A5160'},grid:{left:10,right:18,top:24,bottom:10,containLabel:true}};
+function axisStyle(){return{axisLine:{lineStyle:{color:'#E8EBF0'}},axisLabel:{color:'#8A92A6',fontSize:11},axisTick:{show:false},splitLine:{lineStyle:{color:'#F0F2F6',type:'dashed'}}}}
+
+function initDash(){
+  const days=Array.from({length:30},(_,i)=>`${i+1}日`);
+  const data=days.map(()=>rnd(60,180));
+  let t=echarts.init(document.getElementById('c_trend'));
+  t.setOption({...base,tooltip:{trigger:'axis'},xAxis:{type:'category',data:days,...axisStyle(),axisLabel:{color:'#8A92A6',fontSize:10,interval:3}},yAxis:{type:'value',...axisStyle()},
+    series:[{type:'line',data,smooth:true,symbol:'circle',symbolSize:6,showSymbol:false,lineStyle:{width:3,color:'#FF7A1A'},itemStyle:{color:'#FF7A1A'},
+      areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(255,122,26,.28)'},{offset:1,color:'rgba(255,122,26,0)'}])}}]});
+
+  let p=echarts.init(document.getElementById('c_pie'));
+  p.setOption({textStyle:{fontFamily:'Sora'},tooltip:{trigger:'item',formatter:'{b}: {c} ({d}%)'},legend:{bottom:0,icon:'circle',textStyle:{fontSize:11,color:'#4A5160'}},
+    series:[{type:'pie',radius:['45%','70%'],center:['50%','45%'],avoidLabelOverlap:false,itemStyle:{borderColor:'#fff',borderWidth:3},label:{show:false},
+      data:[{value:620,name:'外卖配送'},{value:280,name:'快递代取'},{value:150,name:'文件送达'},{value:110,name:'物品配送'}].map((d,i)=>({...d,itemStyle:{color:FC[i]}}))}]});
+
+  const days7=['周一','周二','周三','周四','周五','周六','周日'];
+  let r=echarts.init(document.getElementById('c_rev'));
+  r.setOption({...base,tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},legend:{top:0,right:0,icon:'roundRect',itemWidth:12,itemHeight:12,textStyle:{fontSize:11,color:'#4A5160'}},
+    xAxis:{type:'category',data:days7,...axisStyle()},yAxis:{type:'value',...axisStyle()},
+    series:[
+      {name:'骑手收入',type:'bar',stack:'x',data:days7.map(()=>rnd(300,500)),itemStyle:{color:'#FF7A1A',borderRadius:[0,0,0,0]},barWidth:'46%'},
+      {name:'平台抽成',type:'bar',stack:'x',data:days7.map(()=>rnd(60,120)),itemStyle:{color:'#11B5A4',borderRadius:[4,4,0,0]}}]});
+  charts.dashboard=[t,p,r];
+}
+function initAi(){
+  let rd=echarts.init(document.getElementById('c_radar'));
+  charts._radar=rd;showRadar(0);
+  let se=echarts.init(document.getElementById('c_senti'));
+  se.setOption({textStyle:{fontFamily:'Sora'},tooltip:{trigger:'item'},legend:{bottom:0,icon:'circle',textStyle:{fontSize:11}},
+    series:[{type:'pie',radius:['45%','70%'],center:['50%','45%'],itemStyle:{borderColor:'#fff',borderWidth:3},label:{show:false},
+      data:[{value:812,name:'正面',itemStyle:{color:'#16A34A'}},{value:96,name:'中性',itemStyle:{color:'#F59E0B'}},{value:42,name:'负面',itemStyle:{color:'#EF4444'}}]}]});
+  let eta=echarts.init(document.getElementById('c_eta'));
+  const xs=Array.from({length:24},(_,i)=>i+':00');
+  eta.setOption({...base,tooltip:{trigger:'axis'},legend:{top:0,right:0,icon:'roundRect',itemWidth:12,itemHeight:12,textStyle:{fontSize:11}},
+    xAxis:{type:'category',data:xs,...axisStyle(),axisLabel:{color:'#8A92A6',fontSize:10,interval:2}},yAxis:{type:'value',name:'分钟',...axisStyle()},
+    series:[
+      {name:'预测 ETA',type:'line',smooth:true,showSymbol:false,data:xs.map(()=>rnd(18,30)),lineStyle:{color:'#3B82F6',width:2.5}},
+      {name:'实际耗时',type:'line',smooth:true,showSymbol:false,data:xs.map(()=>rnd(16,33)),lineStyle:{color:'#FF7A1A',width:2.5,type:'dashed'}}]});
+  charts.ai=[rd,se,eta];
+}
+function showRadar(i,tr){
+  if(tr){tr.parentElement.querySelectorAll('tr').forEach(x=>x.style.background='');tr.style.background='var(--brand-50)';}
+  document.getElementById('radarOrder').textContent=DISP[i].no+' → '+DISP[i].rider;
+  charts._radar.setOption({textStyle:{fontFamily:'Sora'},tooltip:{},
+    radar:{indicator:[{name:'距离',max:100},{name:'负载',max:100},{name:'准点率',max:100},{name:'评分',max:100},{name:'顺路度',max:100}],
+      radius:'62%',axisName:{color:'#4A5160',fontSize:12},splitLine:{lineStyle:{color:'#E8EBF0'}},splitArea:{areaStyle:{color:['#fff','#FAFBFC']}}},
+    series:[{type:'radar',data:[{value:DISP[i].scores,name:'因子得分',
+      areaStyle:{color:'rgba(255,122,26,.2)'},lineStyle:{color:'#FF7A1A',width:2},itemStyle:{color:'#FF7A1A'}}]}]});
+}
+function switchAiTab(btn,n){
+  document.querySelectorAll('#aiTab0,#aiTab1,#aiTab2').forEach((t,i)=>t.style.display=i===n?'block':'none');
+  btn.parentElement.querySelectorAll('.btn').forEach(b=>b.classList.remove('primary'));btn.classList.add('primary');
+  setTimeout(()=>charts.ai&&charts.ai.forEach(c=>c&&c.resize()),50);
+}
+
+/* tabs interaction */
+document.querySelectorAll('.tabs').forEach(ts=>ts.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{ts.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));t.classList.add('active')}));
+document.querySelectorAll('.pg').forEach(p=>p.onclick=()=>{if(p.textContent.match(/\d/)){document.querySelectorAll('.pg').forEach(x=>x.classList.remove('active'));p.classList.add('active')}});
+
+/* toast */
+let tmr;function toast(msg,err){const t=document.getElementById('toast');t.innerHTML=(err?'⚠️ ':'✓ ')+msg;t.style.background=err?'#B91C1C':'#1A1D24';t.classList.add('show');clearTimeout(tmr);tmr=setTimeout(()=>t.classList.remove('show'),2400)}
+
+/* clock */
+function tick(){const d=new Date();document.getElementById('clock').textContent=d.toLocaleString('zh-CN',{hour12:false})}
+tick();setInterval(tick,1000);
+
+/* init charts */
+initDash();initAi();
+window.addEventListener('resize',()=>Object.values(charts).forEach(c=>Array.isArray(c)&&c.forEach(x=>x&&x.resize())));
+</script>
+</body>
+</html>

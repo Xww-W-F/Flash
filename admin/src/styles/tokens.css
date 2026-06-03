@@ -1,0 +1,518 @@
+/* 闪送校园 FlashCampus · 设计Token系统（增强版） */
+
+:root {
+  /* —— 品牌主色：敏捷橙（CTA、骑手轨迹、进行中状态） —— */
+  --fc-brand-50: #FFF4ED;
+  --fc-brand-100: #FFE3CC;
+  --fc-brand-200: #FFC699;
+  --fc-brand-300: #FFA966;
+  --fc-brand-400: #FF9A4D;
+  --fc-brand-500: #FF7A1A;   /* 主色 Primary */
+  --fc-brand-600: #E86305;   /* 主色按下/hover */
+  --fc-brand-700: #B84D04;
+
+  /* —— 辅助色：校园青（次级操作、信息标签、链接） —— */
+  --fc-teal-50: #E5F8F6;
+  --fc-teal-100: #B3EDE7;
+  --fc-teal-200: #80E2D8;
+  --fc-teal-400: #2DD4BF;
+  --fc-teal-500: #11B5A4;
+  --fc-teal-600: #0E9488;
+  --fc-teal-700: #0B766D;
+
+  /* —— 功能色（状态语义，三端一致） —— */
+  --fc-success: #16A34A;     /* 已完成 / 通过 */
+  --fc-success-light: #DCFCE7;
+  --fc-warning: #F59E0B;     /* 待处理 / 审核中 / 超时预警 */
+  --fc-warning-light: #FEF3C7;
+  --fc-danger: #EF4444;      /* 取消 / 拒绝 / 异常 */
+  --fc-danger-light: #FEE2E2;
+  --fc-info: #3B82F6;        /* 提示 / 配送中 */
+  --fc-info-light: #DBEAFE;
+  --fc-purple: #8B5CF6;
+  --fc-purple-light: #EDE9FE;
+
+  /* —— 中性色（文字与背景层级） —— */
+  --fc-text-1: #1A1D24;      /* 主文字 */
+  --fc-text-2: #4A5160;      /* 次文字 */
+  --fc-text-3: #8A92A6;      /* 辅助/占位 */
+  --fc-border: #E8EBF0;
+  --fc-border-light: #F0F2F6;
+  --fc-fill: #F2F4F8;        /* 输入框/卡片填充底 */
+  --fc-fill-light: #F8F9FC;
+  --fc-bg: #F5F7FA;          /* 页面背景 */
+  --fc-bg-gradient: linear-gradient(135deg, #F5F7FA 0%, #E8EBF0 100%);
+  --fc-card: #FFFFFF;
+
+  /* —— 侧边栏专用色（优化版） —— */
+  --fc-sb: #0F1219;
+  --fc-sb-2: #161B26;
+  --fc-sb-3: #1E2536;
+  --fc-sb-text: #8B95A9;
+  --fc-sb-text-hover: #CBD5E1;
+  --fc-sb-active: #FF7A1A;
+  --fc-sb-active-bg: rgba(255, 122, 26, 0.12);
+  --fc-sb-border: rgba(255, 255, 255, 0.06);
+
+  /* —— 间距：4的倍数 —— */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+
+  /* —— 圆角：桌面更克制 —— */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-pill: 999px;
+
+  /* —— 阴影：层次更丰富 —— */
+  --shadow-xs: 0 1px 2px rgba(26, 29, 36, 0.04);
+  --shadow-sm: 0 2px 4px rgba(26, 29, 36, 0.06);
+  --shadow-card: 0 2px 8px rgba(26, 29, 36, 0.06), 0 0 1px rgba(26, 29, 36, 0.08);
+  --shadow-card-hover: 0 8px 24px rgba(26, 29, 36, 0.1), 0 0 1px rgba(26, 29, 36, 0.08);
+  --shadow-pop: 0 12px 32px rgba(26, 29, 36, 0.16);
+  --shadow-dropdown: 0 4px 16px rgba(26, 29, 36, 0.12);
+  --shadow-glow-brand: 0 0 20px rgba(255, 122, 26, 0.3);
+  --shadow-glow-teal: 0 0 20px rgba(17, 181, 164, 0.3);
+
+  /* —— 字体 —— */
+  --font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  --font-mono: "SF Mono", "Fira Code", "Consolas", monospace;
+
+  /* —— 过渡 —— */
+  --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-spring: 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* —— 玻璃拟态 —— */
+  --glass-bg: rgba(255, 255, 255, 0.8);
+  --glass-border: rgba(255, 255, 255, 0.2);
+  --glass-blur: blur(20px);
+}
+
+/* 全局重置 */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  height: 100%;
+  font-family: var(--font-family);
+  background: var(--fc-bg);
+  color: var(--fc-text-1);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+}
+
+#app {
+  height: 100%;
+}
+
+/* 数字等宽 */
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* 滚动条美化（增强版） */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 149, 169, 0.3);
+  border-radius: 6px;
+  transition: background 0.2s;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 149, 169, 0.5);
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Element Plus 主题深度覆盖 */
+:root {
+  /* 主色调 */
+  --el-color-primary: var(--fc-brand-500);
+  --el-color-primary-light-3: var(--fc-brand-300);
+  --el-color-primary-light-5: var(--fc-brand-200);
+  --el-color-primary-light-7: var(--fc-brand-100);
+  --el-color-primary-light-8: var(--fc-brand-50);
+  --el-color-primary-light-9: var(--fc-brand-50);
+  --el-color-primary-dark-2: var(--fc-brand-600);
+
+  /* 功能色 */
+  --el-color-success: var(--fc-success);
+  --el-color-warning: var(--fc-warning);
+  --el-color-danger: var(--fc-danger);
+  --el-color-info: var(--fc-info);
+
+  /* 背景色 */
+  --el-bg-color: var(--fc-card);
+  --el-bg-color-page: var(--fc-bg);
+  --el-bg-color-overlay: var(--fc-card);
+
+  /* 文字色 */
+  --el-text-color-primary: var(--fc-text-1);
+  --el-text-color-regular: var(--fc-text-2);
+  --el-text-color-secondary: var(--fc-text-3);
+  --el-text-color-placeholder: var(--fc-text-3);
+
+  /* 边框色 */
+  --el-border-color: var(--fc-border);
+  --el-border-color-light: var(--fc-border-light);
+  --el-border-color-lighter: var(--fc-border-light);
+
+  /* 填充色 */
+  --el-fill-color: var(--fc-fill);
+  --el-fill-color-light: var(--fc-fill-light);
+  --el-fill-color-lighter: var(--fc-fill-light);
+  --el-fill-color-blank: var(--fc-card);
+
+  /* 字体 */
+  --el-font-family: var(--font-family);
+  --el-font-size-base: 14px;
+  --el-font-size-small: 13px;
+
+  /* 圆角 */
+  --el-border-radius-base: var(--radius-sm);
+  --el-border-radius-small: var(--radius-xs);
+  --el-border-radius-round: var(--radius-pill);
+
+  /* 阴影 */
+  --el-box-shadow: var(--shadow-sm);
+  --el-box-shadow-light: var(--shadow-xs);
+  --el-box-shadow-lighter: var(--shadow-xs);
+
+  /* 菜单 */
+  --el-menu-active-color: var(--fc-brand-500);
+  --el-menu-hover-bg-color: var(--fc-fill);
+
+  /* 卡片 */
+  --el-card-border-radius: var(--radius-lg);
+
+  /* 按钮 */
+  --el-button-border-radius: var(--radius-sm);
+  --el-button-font-weight: 500;
+
+  /* 输入框 */
+  --el-input-border-radius: var(--radius-sm);
+  --el-input-hover-border-color: var(--fc-brand-400);
+
+  /* 表格 */
+  --el-table-border-color: var(--fc-border-light);
+  --el-table-header-bg-color: var(--fc-fill-light);
+  --el-table-row-hover-bg-color: var(--fc-fill);
+
+  /* 标签 */
+  --el-tag-border-radius: var(--radius-sm);
+
+  /* 对话框 */
+  --el-dialog-border-radius: var(--radius-xl);
+
+  /* 抽屉 */
+  --el-drawer-border-radius: var(--radius-xl);
+}
+
+/* ===== 增强的全局样式 ===== */
+
+/* 卡片统一优化 */
+.el-card {
+  border: 1px solid var(--fc-border-light) !important;
+  box-shadow: var(--shadow-card) !important;
+  transition: all var(--transition-normal) !important;
+}
+
+.el-card:hover {
+  box-shadow: var(--shadow-card-hover) !important;
+}
+
+/* 表格优化 */
+.el-table {
+  --el-table-border-color: var(--fc-border-light);
+}
+
+.el-table th.el-table__cell {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--fc-text-2);
+}
+
+.el-table td.el-table__cell {
+  font-size: 14px;
+}
+
+.el-table .el-table__row:hover > td.el-table__cell {
+  background-color: var(--fc-fill-light) !important;
+}
+
+/* 标签优化 */
+.el-tag {
+  border: none !important;
+  font-weight: 500;
+}
+
+.el-tag--small {
+  padding: 0 8px;
+  height: 22px;
+  font-size: 12px;
+}
+
+/* 按钮优化 */
+.el-button {
+  font-weight: 500;
+  transition: all var(--transition-fast);
+}
+
+.el-button--primary {
+  background: linear-gradient(135deg, var(--fc-brand-500) 0%, var(--fc-brand-600) 100%);
+  border: none;
+  box-shadow: 0 2px 8px rgba(255, 122, 26, 0.3);
+}
+
+.el-button--primary:hover {
+  background: linear-gradient(135deg, var(--fc-brand-400) 0%, var(--fc-brand-500) 100%);
+  box-shadow: 0 4px 12px rgba(255, 122, 26, 0.4);
+  transform: translateY(-1px);
+}
+
+.el-button--primary:active {
+  transform: translateY(0);
+}
+
+/* 输入框优化 */
+.el-input__wrapper {
+  box-shadow: 0 0 0 1px var(--fc-border-light) inset !important;
+  transition: all var(--transition-fast) !important;
+}
+
+.el-input__wrapper:hover {
+  box-shadow: 0 0 0 1px var(--fc-brand-400) inset !important;
+}
+
+.el-input__wrapper.is-focus {
+  box-shadow: 0 0 0 2px var(--fc-brand-100) inset, 0 0 0 1px var(--fc-brand-400) inset !important;
+}
+
+/* 分页优化 */
+.el-pagination {
+  --el-pagination-button-bg-color: var(--fc-card);
+  --el-pagination-hover-color: var(--fc-brand-500);
+}
+
+.el-pagination .el-pager li {
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+}
+
+.el-pagination .el-pager li:hover {
+  color: var(--fc-brand-500);
+}
+
+.el-pagination .el-pager li.is-active {
+  background: var(--fc-brand-500);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(255, 122, 26, 0.3);
+}
+
+/* 对话框优化 */
+.el-dialog {
+  box-shadow: var(--shadow-pop) !important;
+}
+
+.el-dialog__header {
+  border-bottom: 1px solid var(--fc-border-light);
+  padding-bottom: 16px;
+}
+
+.el-dialog__footer {
+  border-top: 1px solid var(--fc-border-light);
+  padding-top: 16px;
+}
+
+/* 抽屉优化 */
+.el-drawer {
+  box-shadow: var(--shadow-pop) !important;
+}
+
+/* 下拉菜单优化 */
+.el-dropdown-menu {
+  box-shadow: var(--shadow-dropdown) !important;
+  border: 1px solid var(--fc-border-light) !important;
+  border-radius: var(--radius-md) !important;
+}
+
+/* 消息框优化 */
+.el-message-box {
+  border-radius: var(--radius-xl) !important;
+  box-shadow: var(--shadow-pop) !important;
+}
+
+/* 通用工具类 */
+.text-brand { color: var(--fc-brand-500); }
+.text-teal { color: var(--fc-teal-500); }
+.text-success { color: var(--fc-success); }
+.text-warning { color: var(--fc-warning); }
+.text-danger { color: var(--fc-danger); }
+.text-info { color: var(--fc-info); }
+.text-purple { color: var(--fc-purple); }
+.text-muted { color: var(--fc-text-3); }
+
+.bg-brand { background: var(--fc-brand-50); }
+.bg-teal { background: var(--fc-teal-50); }
+.bg-success { background: var(--fc-success-light); }
+.bg-warning { background: var(--fc-warning-light); }
+.bg-danger { background: var(--fc-danger-light); }
+.bg-info { background: var(--fc-info-light); }
+.bg-purple { background: var(--fc-purple-light); }
+
+.font-bold { font-weight: 600; }
+.font-bolder { font-weight: 700; }
+.font-black { font-weight: 800; }
+
+/* 渐变文字 */
+.gradient-text {
+  background: linear-gradient(135deg, var(--fc-brand-500), var(--fc-teal-500));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* 玻璃拟态效果 */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+}
+
+/* 动画 */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes fadeInScale {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes ping {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s ease;
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.5s ease;
+}
+
+.animate-fade-in-scale {
+  animation: fadeInScale 0.4s ease;
+}
+
+.animate-slide-in-left {
+  animation: slideInLeft 0.4s ease;
+}
+
+.animate-pulse {
+  animation: pulse 2s infinite;
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* 骨架屏动画 */
+.skeleton {
+  background: linear-gradient(90deg, var(--fc-fill) 25%, var(--fc-fill-light) 50%, var(--fc-fill) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-sm);
+}
+
+/* 聚焦样式 */
+:focus-visible {
+  outline: 2px solid var(--fc-brand-400);
+  outline-offset: 2px;
+}
+
+/* 选中文本 */
+::selection {
+  background: var(--fc-brand-100);
+  color: var(--fc-brand-700);
+}
+
+/* 工具提示 */
+.el-tooltip__popper {
+  border-radius: var(--radius-sm) !important;
+}
+
+/* 加载状态 */
+.el-loading-spinner .circular {
+  animation: loading-rotate 2s linear infinite;
+}
+
+.el-loading-spinner .el-loading-text {
+  color: var(--fc-text-3);
+}
